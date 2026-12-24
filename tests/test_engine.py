@@ -11,6 +11,9 @@ DIAGONALS = [
 ]
 ALL_LINES = ROWS + COLUMNS + DIAGONALS
 
+LAYOUT: list[list[int]] = [[row * 5 + col for col in range(5)] for row in range(5)]
+OTHER_LAYOUT: list[list[int]] = [list(reversed(row)) for row in LAYOUT]
+
 
 def make_card(marked: set[tuple[int, int]]) -> BingoBoard:
     card = BingoBoard()
@@ -40,3 +43,53 @@ def test_extra_marks_still_win():
 def test_single_pattern_argument():
     assert make_card(ROWS[0]).check_bingo(TopRow())
     assert not make_card(ROWS[1]).check_bingo(TopRow())
+
+
+def make_board(
+    layout: list[list[int]] | None = None,
+    extra_marks: list[tuple[int, int]] | None = None,
+) -> BingoBoard:
+    board = BingoBoard()
+    if layout is not None:
+        board.board = [row.copy() for row in layout]
+        board.has_board = True
+    if extra_marks is not None:
+        board.marked_squares.update(extra_marks)
+    return board
+
+
+@pytest.mark.parametrize(
+    "left, right, expected",
+    [
+        pytest.param(make_board(), make_board(), True, id="no-layouts-same-marks"),
+        pytest.param(
+            make_board(),
+            make_board(extra_marks=[(0, 0)]),
+            False,
+            id="no-layouts-different-marks",
+        ),
+        pytest.param(
+            make_board(LAYOUT), make_board(LAYOUT), True, id="same-layout-same-marks"
+        ),
+        pytest.param(
+            make_board(LAYOUT), make_board(OTHER_LAYOUT), False, id="different-layout"
+        ),
+        pytest.param(
+            make_board(LAYOUT),
+            make_board(LAYOUT, [(0, 0)]),
+            False,
+            id="different-marks",
+        ),
+        pytest.param(make_board(LAYOUT), make_board(), False, id="only-one-has-layout"),
+    ],
+)
+def test_eq(left: BingoBoard, right: BingoBoard, expected: bool):
+    # Check both directions so equality stays symmetric
+    assert (left == right) is expected
+    assert (right == left) is expected
+
+
+def test_eq_with_other_type():
+    board = make_board()
+    assert board.__eq__("not a board") is NotImplemented
+    assert board != "not a board"

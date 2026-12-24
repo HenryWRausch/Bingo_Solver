@@ -30,6 +30,24 @@ class BingoBoard:
         # Which squares are marked (row, col)
         self.marked_squares = {(2, 2)}
 
+    def __eq__(self, other: object):
+        if not isinstance(other, BingoBoard):
+            return NotImplemented
+
+        if self.has_board and other.has_board:
+            return (
+                self.marked_squares == other.marked_squares
+                and self.board == other.board
+            )
+
+        if self.has_board != other.has_board:
+            return False
+
+        if self.marked_squares != other.marked_squares:
+            return False
+
+        return not self.has_board or self.board == other.board
+
     def gen_rand_board(self) -> None:
         """Generate a legal board randomly"""
 
