@@ -1,0 +1,64 @@
+"""Engine to run one bingo game of N players"""
+
+from random import sample
+
+
+class Pattern:
+    """Pattern for checking whether someone has bingo"""
+
+    def __init__(self) -> None:
+        # I'm sure there's some bitmasking to be done here but this works for now
+        self.pattern: set[tuple[int, int]] = set()  # set of expected squares
+
+
+class PatternSet:
+    """A collection of multiple Patterns in one object"""
+
+    def __init__(self) -> None:
+        self.patterns: list[Pattern] = [Pattern()]
+
+    def add_pattern(self, pattern: Pattern):
+        self.patterns.append(pattern)
+
+
+class BingoBoard:
+    def __init__(
+        self,
+    ):
+        self.has_board = False  # Make sure we don't do anything expecting a board before either assigning or generating a board
+
+        # Which squares are marked (row, col)
+        self.marked_squares = {(2, 2)}
+
+    def gen_rand_board(self) -> None:
+        """Generate a legal board randomly"""
+
+        # Create bags to pull balls from
+        bags = [
+            list(range(i, j))
+            for i, j in ((1, 15), (16, 30), (31, 45), (46, 60), (61, 75))
+        ]  # this is a list because choice needs to be able to call by index
+
+        # Create a dummy board to house future values
+        self.board = [[-1 for _ in range(5)] for _ in range(5)]
+
+        # Generate each column
+        for col in range(5):
+            nums = sample(bags[col], k=5)
+            for row, n in enumerate(nums):
+                self.board[row][col] = n
+
+        # Set Free Square
+        self.board[2][2] = -1
+
+        self.has_board = True  # Flag that we now have a board
+
+    def check_bingo(self, check: Pattern | PatternSet) -> bool:
+        # Check for a winning board
+        patterns = [check] if isinstance(check, Pattern) else check.patterns
+        return any(p.pattern <= self.marked_squares for p in patterns)
+
+
+class BingoEngine:
+    def __init__(self, n_players: int) -> None:
+        self.player_count = n_players
