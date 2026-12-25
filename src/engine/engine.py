@@ -93,6 +93,10 @@ class BingoBoard:
         if pos is not None:
             self.marked_squares.add(pos)
 
+    def clear_markers(self):
+        """Remove all marked squares beside free space"""
+        self.marked_squares = {(2, 2)}
+
 
 class BingoEngine:
     def __init__(self, n_players: int) -> None:
