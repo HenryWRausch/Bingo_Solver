@@ -120,5 +120,6 @@ class BingoBoard:
 
 
 class BingoEngine:
-    def __init__(self, n_players: int) -> None:
+    def __init__(self, n_players: int, win_check: PatternSet | Pattern) -> None:
         self.player_count = n_players
+        self.win_check = win_check
