@@ -1,6 +1,6 @@
 """Engine to run one bingo game of N players"""
 
-from random import sample
+from random import sample, shuffle
 
 
 class Pattern:
@@ -52,10 +52,8 @@ class BingoBoard:
         """Generate a legal board randomly"""
 
         # Create bags to pull balls from
-        bags = [
-            list(range(i, j))
-            for i, j in ((1, 15), (16, 30), (31, 45), (46, 60), (61, 75))
-        ]  # this is a list because choice needs to be able to call by index
+        bags = [list(range(i, i + 15)) for i in range(1, 76, 15)]
+        # this is a list because choice needs to be able to call by index
 
         # Create a dummy board to house future values
         self.board = [[-1 for _ in range(5)] for _ in range(5)]
@@ -123,3 +121,27 @@ class BingoEngine:
     def __init__(self, n_players: int, win_check: PatternSet | Pattern) -> None:
         self.player_count = n_players
         self.win_check = win_check
+
+    def sim_game(self):
+        """Play a game of bingo and return the winning player index (or indices) and the number of turns"""
+        boards: list[BingoBoard] = []
+
+        for _ in range(self.player_count):
+            b = BingoBoard()
+            b.gen_rand_board()
+            boards.append(b)
+
+        turn_count = 0
+        balls = list(range(1, 76))
+        shuffle(balls)
+
+        while True:
+            turn_count += 1
+            ball = balls.pop()  # current ball
+            winners: list[int] = []
+            for player_num, board in enumerate(boards):
+                board.mark_by_num(ball)
+                if board.check_bingo(self.win_check):
+                    winners.append(player_num)
+            if winners:
+                return (turn_count, winners)
