@@ -69,12 +69,29 @@ class BingoBoard:
         # Set Free Square
         self.board[2][2] = -1
 
+        # Create map for fast checks on markers
+        self.square_map: dict[int, tuple[int, int]] = {}
+        for i in range(5):
+            for j in range(5):
+                self.square_map[self.board[i][j]] = (i, j)
+
         self.has_board = True  # Flag that we now have a board
 
     def check_bingo(self, check: Pattern | PatternSet) -> bool:
         # Check for a winning board
         patterns = [check] if isinstance(check, Pattern) else check.patterns
         return any(p.pattern <= self.marked_squares for p in patterns)
+
+    def mark_by_num(self, num: int):
+        """Mark the square associated with a called number"""
+        if not self.has_board:
+            raise RuntimeError(
+                "Board must be created before marking by called number",
+            )
+
+        pos = self.square_map.get(num)
+        if pos is not None:
+            self.marked_squares.add(pos)
 
 
 class BingoEngine:
