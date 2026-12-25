@@ -97,6 +97,27 @@ class BingoBoard:
         """Remove all marked squares beside free space"""
         self.marked_squares = {(2, 2)}
 
+    def print_board(self, markers: bool = True):
+        """Print board neatly, defaulting to placing an XX in marked squares"""
+
+        width = 5 * len(self.board[0]) + 1
+
+        # print the top bar
+        print("-" * width)
+
+        for row in self.board:
+            block = "|"  # leading pipe
+            for val in row:
+                if markers and self.square_map[val] in self.marked_squares:
+                    square_str = "XX"
+                elif val == -1:
+                    square_str = "FS"
+                else:
+                    square_str = f"{val:02}"
+                block += f" {square_str} |"
+            print(block)
+            print("-" * width)
+
 
 class BingoEngine:
     def __init__(self, n_players: int) -> None:
