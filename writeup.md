@@ -40,6 +40,12 @@ $$
 
 The whole search space of $ 5.52 \times 10^{26} $ is an obtrusively large number, but I don't imagine needing to evaluate every single card to have a representative sample of the population. 
 
+The reason I chose Monte Carlo Simulation instead of calculation of permutations was because I wanted to consider stateful variants of the game, like starting with different squares marked and enable an engine to handle game variants smoothly on later revisits.
+
+The base version of the project delivers this chart of game length and number of players
+
+![Turns To Win Chart](results\turns_to_win.png)
+
 # AI Use in This Project
 
 I've strictly banned myself from AI for this project. It's an incredibly helpful tool for many things in programming, but I wanted to push myself to develop the base skills without it. 
